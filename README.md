@@ -11,7 +11,7 @@ NixOS configuration of the Forkejo servers. Every change to a server is a commit
 The host is booted into Hetzner's rescue system with the admin key, then installed with [nixos-anywhere](https://github.com/nix-community/nixos-anywhere). The disk layout comes from `disk.nix` ([disko](https://github.com/nix-community/disko)). The system is built on the host, since this configuration targets x86_64 Linux.
 
 ```sh
-nix run github:nix-community/nixos-anywhere -- --flake .#forge --build-on remote root@<ip>
+nix run --inputs-from . nixos-anywhere -- --flake .#forge --build-on remote root@<ip>
 ```
 
 ## Changing a host

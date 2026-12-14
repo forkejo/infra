@@ -7,6 +7,11 @@
 			url = "github:nix-community/disko";
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
+		nixos-anywhere = {
+			url = "github:nix-community/nixos-anywhere";
+			inputs.nixpkgs.follows = "nixpkgs";
+			inputs.disko.follows = "disko";
+		};
 	};
 
 	outputs = { nixpkgs, disko, ... }: {
