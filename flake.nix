@@ -7,6 +7,7 @@
 			url = "github:nix-community/disko";
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
+		impermanence.url = "github:nix-community/impermanence";
 		nixos-anywhere = {
 			url = "github:nix-community/nixos-anywhere";
 			inputs.nixpkgs.follows = "nixpkgs";
@@ -14,10 +15,11 @@
 		};
 	};
 
-	outputs = { nixpkgs, disko, ... }: {
+	outputs = { nixpkgs, disko, impermanence, ... }: {
 		nixosConfigurations.forge = nixpkgs.lib.nixosSystem {
 			modules = [
 				disko.nixosModules.disko
+				impermanence.nixosModules.impermanence
 				./hosts/forge/configuration.nix
 				./hosts/forge/disk.nix
 			];

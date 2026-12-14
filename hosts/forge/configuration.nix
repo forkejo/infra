@@ -1,6 +1,9 @@
 { modulesPath, ... }:
 {
-	imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
+	imports = [
+		(modulesPath + "/profiles/qemu-guest.nix")
+		../../modules/signed-updates.nix
+	];
 
 	nixpkgs.hostPlatform = "x86_64-linux";
 
@@ -10,6 +13,19 @@
 		efiInstallAsRemovable = true;
 	};
 	boot.initrd.availableKernelModules = [ "ahci" "xhci_pci" "virtio_pci" "virtio_scsi" "sd_mod" "sr_mod" ];
+
+	environment.persistence."/nix/persist" = {
+		hideMounts = true;
+		directories = [
+			"/var/lib/nixos"
+			"/var/lib/systemd"
+			"/var/lib/signed-updates"
+			"/var/log"
+		];
+		files = [ "/etc/machine-id" ];
+	};
+
+	users.mutableUsers = false;
 
 	networking = {
 		hostName = "forge";
@@ -25,8 +41,16 @@
 		routes = [ { Gateway = "fe80::1"; } ];
 	};
 
+	services.resolved.settings.Resolve.LLMNR = "no";
+
 	services.openssh = {
 		enable = true;
+		hostKeys = [
+			{
+				path = "/nix/persist/etc/ssh/ssh_host_ed25519_key";
+				type = "ed25519";
+			}
+		];
 		settings = {
 			PasswordAuthentication = false;
 			KbdInteractiveAuthentication = false;
@@ -35,6 +59,12 @@
 	};
 
 	users.users.root.openssh.authorizedKeys.keyFiles = [ ../../keys/forkejo-admin.pub ];
+
+	forkejo.signedUpdates = {
+		enable = false;
+		signingKeys = ../../keys/infra-signers.asc;
+		fingerprints = [ "036F7D224297D873A4FCE9DA299E9A450132A28C" ];
+	};
 
 	nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
