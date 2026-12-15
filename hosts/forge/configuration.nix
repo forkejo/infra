@@ -3,6 +3,7 @@
 	imports = [
 		(modulesPath + "/profiles/qemu-guest.nix")
 		../../modules/signed-updates.nix
+		./forgejo.nix
 	];
 
 	nixpkgs.hostPlatform = "x86_64-linux";
@@ -21,9 +22,13 @@
 			"/var/lib/systemd"
 			"/var/lib/signed-updates"
 			"/var/log"
+			{ directory = "/tmp"; mode = "1777"; }
+			{ directory = "/var/tmp"; mode = "1777"; }
 		];
 		files = [ "/etc/machine-id" ];
 	};
+
+	boot.tmp.cleanOnBoot = true;
 
 	users.mutableUsers = false;
 
