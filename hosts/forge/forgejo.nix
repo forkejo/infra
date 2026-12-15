@@ -25,6 +25,7 @@ in
 			DEFAULT = {
 				APP_NAME = "Forkejo";
 				APP_SLOGAN = "Security-focused Forgejo fork";
+				APP_DISPLAY_NAME_FORMAT = "{APP_NAME}";
 			};
 			"ui.meta" = {
 				AUTHOR = "Forkejo";
