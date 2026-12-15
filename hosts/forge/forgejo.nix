@@ -24,7 +24,7 @@ in
 		settings = {
 			DEFAULT = {
 				APP_NAME = "Forkejo";
-				APP_SLOGAN = "Forkejo — Security-focused Forgejo fork";
+				APP_SLOGAN = "Security-focused Forgejo fork";
 			};
 			"ui.meta" = {
 				AUTHOR = "Forkejo";
