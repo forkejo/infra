@@ -3,6 +3,7 @@
 	imports = [
 		(modulesPath + "/profiles/qemu-guest.nix")
 		../../modules/signed-updates.nix
+		../../modules/storagebox-backup.nix
 		./forgejo.nix
 	];
 
@@ -69,6 +70,18 @@
 		enable = false;
 		signingKeys = ../../keys/infra-signers.asc;
 		fingerprints = [ "036F7D224297D873A4FCE9DA299E9A450132A28C" ];
+	};
+
+	forkejo.backup = {
+		enable = false;
+		hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIICf9svRenC/PLKIL9nk6K/pxQgoiFC41wTNvoIncOxs";
+		directory = "forge";
+		paths = [ "/var/lib/forgejo" ];
+		exclude = [
+			"/var/lib/forgejo/data/tmp"
+			"/var/lib/forgejo/data/repo-archive"
+		];
+		stopUnits = [ "forgejo.service" ];
 	};
 
 	nix.settings.experimental-features = [ "nix-command" "flakes" ];

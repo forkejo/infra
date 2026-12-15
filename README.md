@@ -63,3 +63,53 @@ The first account that signs up through the web form becomes a site administrato
 5. Set `DISABLE_REGISTRATION = false` and deploy.
 
 New accounts can't create organizations, and Forgejo accepts only `@noreply.localhost` addresses, so users can't claim others' addresses (see `fix/noreply-address-claim` in the fork's `PATCHES.md`). Sign-up and login ask for a captcha. Git over HTTPS and the API take access tokens, not passwords. A single push may be at most 500 MiB.
+
+## Backups
+
+`modules/storagebox-backup.nix` backs up `/var/lib/forgejo` every night with [restic](https://restic.net) to a Hetzner Storage Box over SFTP. Forgejo is stopped while restic reads the files, so the database and the repositories are consistent; a deploy during the backup doesn't start it again. A weekly job applies the retention policy and reads back a random 5% of the data. Restic encrypts everything with the password in `/nix/persist/secrets/restic-password`. The host has no copy of the Storage Box's password, only an SSH key for one sub-account.
+
+The Storage Box's own snapshots keep the last 10 days of history, which the host can't delete: a compromised host could delete the restic repository, but not the snapshots.
+
+Setting it up:
+
+1. In Hetzner Console, create a project for the backups, with delete protection. Order a BX11 there in Falkenstein (FSN1), away from the host in Helsinki. Turn SSH support on, and Samba, WebDAV and external reachability off. Add an automatic daily snapshot plan that keeps 10 snapshots.
+2. Create a sub-account with SSH support, its own home directory and a long random password. Fill `account` and `host` in `forkejo.backup` with its name and host name, set `enable = true` and deploy. The host generates `/nix/persist/secrets/storagebox_ed25519`.
+3. Generate the restic password on the admin's machine, keep it with the release key, and copy it to the host. Without it, the backups can't be read:
+   ```sh
+   openssl rand -base64 48 > <vault>/forkejo-restic-password
+   ssh root@<ip> 'umask 077; mkdir -p /nix/persist/secrets; cat > /nix/persist/secrets/restic-password' < <vault>/forkejo-restic-password
+   ```
+4. Install the host's public key in the sub-account. The Storage Box only accepts connections from Hetzner's network, so this runs on the host, which already pins Hetzner's published host key (`SHA256:XqONwb1S0zuj5A1CDxpOSuD2hnAArV1A3wKY7Z3sdgM`). It asks for the sub-account's password:
+   ```sh
+   ssh -t root@<ip> 'mkdir -p ~/.ssh && ssh-copy-id -p 23 -s -f -i /nix/persist/secrets/storagebox_ed25519.pub <sub-account>@<sub-account host>'
+   ```
+5. Run the first backup and list it:
+   ```sh
+   ssh root@<ip> 'systemctl start restic-backups-forge && restic-forge snapshots'
+   ```
+
+Failed runs show in `systemctl list-units --failed`. Nothing reports them yet, so check `restic-forge snapshots` at least weekly, well within the snapshots' 10 days.
+
+### Restoring
+
+On the host, with the backups set up as above, pick the snapshot to restore from `restic-forge snapshots`, then:
+
+```sh
+systemctl stop restic-backups-forge.timer
+systemctl is-active restic-backups-forge
+systemctl stop forgejo
+find /var/lib/forgejo -mindepth 1 -delete
+restic-forge restore <snapshot> --target / --include /var/lib/forgejo
+systemctl start forgejo restic-backups-forge.timer
+```
+
+`systemctl is-active` must print `inactive`; otherwise wait for the running backup to finish.
+
+On a new host, do steps 2 and 3 of the setup with the existing sub-account and the restic password from the vault. Instead of step 4, replace the sub-account's keys, so the old host's key stops working; `put` in `sftp` overwrites the file:
+
+```sh
+ssh -t root@<ip> sftp -P 23 <sub-account>@<sub-account host>
+sftp> put /nix/persist/secrets/storagebox_ed25519.pub .ssh/authorized_keys
+```
+
+Then restore as above. The `git` user has the fixed ID 41, so restored files keep their owner. If the old host may have been compromised, start a new repository, in a new directory with a new password, instead of writing to the old one.
