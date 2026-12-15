@@ -22,12 +22,20 @@ in
 		user = "git";
 		group = "git";
 		settings = {
-			DEFAULT.APP_NAME = "Forkejo";
+			DEFAULT = {
+				APP_NAME = "Forkejo";
+				APP_SLOGAN = "Forkejo — Security-focused Forgejo fork";
+			};
+			"ui.meta" = {
+				AUTHOR = "Forkejo";
+				DESCRIPTION = "Forkejo — Security-focused Forgejo fork";
+			};
 			server = {
 				DOMAIN = domain;
 				ROOT_URL = "https://${domain}/";
 				PROTOCOL = "http+unix";
 				OFFLINE_MODE = true;
+				LANDING_PAGE = "/forkejo/forkejo";
 			};
 			git.PATH = lib.getExe pkgs.git;
 			"git.config"."receive.maxInputSize" = "500m";
