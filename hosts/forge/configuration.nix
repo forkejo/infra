@@ -73,7 +73,9 @@
 	};
 
 	forkejo.backup = {
-		enable = false;
+		enable = true;
+		account = "u752571-sub1";
+		host = "u752571-sub1.your-storagebox.de";
 		hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIICf9svRenC/PLKIL9nk6K/pxQgoiFC41wTNvoIncOxs";
 		directory = "forge";
 		paths = [ "/var/lib/forgejo" ];
