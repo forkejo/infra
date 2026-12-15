@@ -47,6 +47,8 @@ Files in `hosts/forge/custom` are linked into Forgejo's custom directory. They c
 
 The logo is the [Forgejo logo](https://codeberg.org/forgejo/governance/src/branch/main/branding#logo) by Caesar Schinas with the letter F changed to a K, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `favicon.svg` is the same drawing with a tighter crop. `favicon.png` is rendered from it, and the other PNG files from `logo.svg`, with `rsvg-convert`.
 
+Actions is enabled for one purpose: the repository `forkejo-builds/rebuild` rebuilds releases on rented machines. Its account owns nothing else, so the token that registers the runners can't write to the fork. New repositories have Actions off, and the forge itself runs no jobs.
+
 ### Opening registration
 
 Registration has been open since 2026-12-15. On a new, empty forge, the first account that signs up through the web form becomes a site administrator, so registration has to stay closed until the administrator exists:

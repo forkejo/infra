@@ -74,6 +74,7 @@ in
 				ENABLE_FEDERATED_AVATAR = false;
 			};
 			repository = {
+				DEFAULT_REPO_UNITS = "repo.code,repo.releases,repo.issues,repo.pulls,repo.wiki,repo.projects";
 				DISABLE_MIGRATIONS = true;
 				MAX_CREATION_LIMIT = 20;
 			};
@@ -84,7 +85,11 @@ in
 			webhook.ALLOWED_HOST_LIST = "external";
 			migrations.ALLOW_LOCALNETWORKS = false;
 			packages.ENABLED = false;
-			actions.ENABLED = false;
+			actions = {
+				ENABLED = true;
+				ARTIFACT_RETENTION_DAYS = 30;
+				LOG_RETENTION_DAYS = 90;
+			};
 			federation.ENABLED = false;
 			"cron.update_checker".ENABLED = false;
 		};
