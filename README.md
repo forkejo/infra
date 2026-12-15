@@ -36,16 +36,18 @@ A change that adds a directory to `environment.persistence` must be deployed wit
 
 The Forgejo binary is the Forkejo release asset itself, not a build from nixpkgs. `pkgs/forkejo.nix` pins the SHA-256 of the `.xz` asset and checks the SHA-256 of the unpacked binary; both values come from the release's signed `SHA256SUMS`. The NixOS module also needs `environment-to-ini` to write `app.ini`, which is taken from the nixpkgs build of the same Forgejo version.
 
-Until the forge serves its own releases, the asset's URL doesn't resolve. Add the asset to the host's store before the first deploy:
+The asset's URL points to the forge itself, so it doesn't resolve while the forge is down or not installed yet. In that case, add the asset to the host's store before deploying:
 
 ```sh
 nix store add --mode flat --hash-algo sha256 forgejo-17.0.3-1-linux-amd64.xz
 nix copy --to ssh://root@<ip> /nix/store/a5mbfr11wdvg55afannk3wfan6dil063-forgejo-17.0.3-1-linux-amd64.xz
 ```
 
+Files in `hosts/forge/custom` are linked into Forgejo's custom directory. They change the sign-up form, the footer and the images through Forgejo's own hooks, without patching Forgejo.
+
 ### Opening registration
 
-The first account that signs up through the web form becomes a site administrator, so registration stays closed until the administrator exists:
+Registration has been open since 2026-12-15. On a new, empty forge, the first account that signs up through the web form becomes a site administrator, so registration has to stay closed until the administrator exists:
 
 1. Deploy with `DISABLE_REGISTRATION = true`.
 2. Create the administrator. The command prints a random password, which must be changed at the first login:
@@ -62,7 +64,7 @@ The first account that signs up through the web form becomes a site administrato
    ```
 5. Set `DISABLE_REGISTRATION = false` and deploy.
 
-New accounts can't create organizations, and Forgejo accepts only `@noreply.localhost` addresses, so users can't claim others' addresses (see `fix/noreply-address-claim` in the fork's `PATCHES.md`). Sign-up and login ask for a captcha. Git over HTTPS and the API take access tokens, not passwords. A single push may be at most 500 MiB.
+Forgejo can't register an account without an email address. `hosts/forge/custom/templates/custom/signup_top.tmpl` hides that field and fills in `<username>@noreply.localhost`, so people only enter a username and a password. New accounts can't create organizations, and Forgejo accepts only `@noreply.localhost` addresses, so users can't claim others' addresses (see `fix/noreply-address-claim` in the fork's `PATCHES.md`). Sign-up and login ask for a captcha. Git over HTTPS and the API take access tokens, not passwords. A single push may be at most 500 MiB.
 
 ## Backups
 

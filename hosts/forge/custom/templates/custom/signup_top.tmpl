@@ -1,0 +1,17 @@
+<div class="ui info message tw-flex tw-mt-0 tw-mb-4 tw-text-start">
+	<p>No email address needed. Passwords can't be reset by email here, so keep yours in a password manager.<noscript> Enter <b>your username</b>@noreply.localhost as the email address.</noscript></p>
+</div>
+<script>
+	document.currentScript.insertAdjacentHTML('afterend', '<style>.field:has(> #email) { display: none; }</style>');
+	document.addEventListener('DOMContentLoaded', () => {
+		const username = document.querySelector('#user_name');
+		const email = document.querySelector('#email');
+		const fillEmail = () => {
+			email.value = `${username.value.trim()}@noreply.localhost`;
+		};
+		email.type = 'hidden';
+		username.addEventListener('input', fillEmail);
+		username.form.addEventListener('submit', fillEmail);
+		fillEmail();
+	});
+</script>

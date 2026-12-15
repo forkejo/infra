@@ -10,6 +10,12 @@ let
 	'';
 	hsts = ''add_header Strict-Transport-Security "max-age=31536000" always;'';
 	forgejoSocket = "http://unix:${cfg.settings.server.HTTP_ADDR}";
+	customFiles = map (file: {
+		source = "${file}";
+		target = lib.removePrefix "${toString ./custom}/" (toString file);
+	}) (lib.filesystem.listFilesRecursive ./custom);
+	parentDirs = path: let dir = dirOf path; in lib.optionals (dir != ".") (parentDirs dir ++ [ dir ]);
+	customDirs = lib.unique (lib.concatMap (file: parentDirs file.target) customFiles);
 	rateLimited = {
 		proxyPass = forgejoSocket;
 		extraConfig = "limit_req zone=auth burst=10 nodelay;";
@@ -45,7 +51,7 @@ in
 				PROVIDER = "db";
 			};
 			service = {
-				DISABLE_REGISTRATION = true;
+				DISABLE_REGISTRATION = false;
 				REGISTER_EMAIL_CONFIRM = false;
 				ENABLE_CAPTCHA = true;
 				CAPTCHA_TYPE = "image";
@@ -58,6 +64,7 @@ in
 				USERNAME_COOLDOWN_PERIOD = 90;
 			};
 			mailer.ENABLED = false;
+			other.SHOW_FOOTER_POWERED_BY = false;
 			openid = {
 				ENABLE_OPENID_SIGNIN = false;
 				ENABLE_OPENID_SIGNUP = false;
@@ -83,7 +90,14 @@ in
 		};
 	};
 
-	systemd.services.forgejo.path = [ pkgs.bash pkgs.openssh ];
+	systemd.services.forgejo = {
+		path = [ pkgs.bash pkgs.openssh ];
+		restartTriggers = map (file: file.source) customFiles;
+	};
+
+	systemd.tmpfiles.rules =
+		map (dir: "d '${cfg.customDir}/${dir}' 0750 ${cfg.user} ${cfg.group} - -") customDirs
+		++ map (file: "L+ '${cfg.customDir}/${file.target}' - - - - ${file.source}") customFiles;
 
 	environment.systemPackages = [ cfg.package ];
 
