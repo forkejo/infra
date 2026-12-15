@@ -45,6 +45,8 @@ nix copy --to ssh://root@<ip> /nix/store/a5mbfr11wdvg55afannk3wfan6dil063-forgej
 
 Files in `hosts/forge/custom` are linked into Forgejo's custom directory. They change the sign-up form, the footer and the images through Forgejo's own hooks, without patching Forgejo.
 
+The logo is the [Forgejo logo](https://codeberg.org/forgejo/governance/src/branch/main/branding#logo) by Caesar Schinas with the letter F changed to a K, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `favicon.svg` is the same drawing with a tighter crop. `favicon.png` is rendered from it, and the other PNG files from `logo.svg`, with `rsvg-convert`.
+
 ### Opening registration
 
 Registration has been open since 2026-12-15. On a new, empty forge, the first account that signs up through the web form becomes a site administrator, so registration has to stay closed until the administrator exists:
