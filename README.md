@@ -2,8 +2,8 @@
 
 NixOS configuration of the Forkejo servers. Every change to a server is a commit in this repository.
 
-| Host | Provider | Configuration |
-|-|-|-|
+| Host    | Provider                | Configuration              |
+| ------- | ----------------------- | -------------------------- |
 | `forge` | Hetzner Cloud, Helsinki | [hosts/forge](hosts/forge) |
 
 ## Hardening
