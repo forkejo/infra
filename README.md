@@ -34,6 +34,8 @@ A change that adds a directory to `environment.persistence` must be deployed wit
 
 `hosts/forge/forgejo.nix` runs Forgejo at https://forkejo.org, behind nginx with a Let's Encrypt certificate. Git over SSH goes through the system OpenSSH as the user `git`. The forge sends no email.
 
+nginx rate-limits sign-in, sign-up and two-factor requests to 10 per minute per IP with its built-in `limit_req`. Caddy would need the third-party `caddy-ratelimit` plugin and a custom build for that, so the forge stays on nginx.
+
 The Forgejo binary is the Forkejo release asset itself, not a build from nixpkgs. `pkgs/forkejo.nix` pins the SHA-256 of the `.xz` asset and checks the SHA-256 of the unpacked binary; both values come from the release's signed `SHA256SUMS`. The NixOS module also needs `environment-to-ini` to write `app.ini`, which is taken from the nixpkgs build of the same Forgejo version.
 
 The asset's URL points to the forge itself, so it doesn't resolve while the forge is down or not installed yet. In that case, add the asset to the host's store before deploying:
