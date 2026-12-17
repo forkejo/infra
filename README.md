@@ -43,6 +43,8 @@ nix store add --mode flat --hash-algo sha256 forgejo-17.0.3-1-linux-amd64.xz
 nix copy --to ssh://root@<ip> /nix/store/a5mbfr11wdvg55afannk3wfan6dil063-forgejo-17.0.3-1-linux-amd64.xz
 ```
 
+Security fixes that are still under embargo run on the forge before they are published. Until then, `pkgs/forkejo-unpublished.nix` pins a build of the release with those fixes, by the same two hashes, and `pkgs/forkejo.nix` takes the `.xz` file from the host's store instead of downloading it. Add the `.xz` file to the host's store the same way as above before deploying. The file is deleted when the fixes are released.
+
 Files in `hosts/forge/custom` are linked into Forgejo's custom directory. They change the sign-up form, the footer and the images through Forgejo's own hooks, without patching Forgejo.
 
 The logo is the [Forgejo logo](https://codeberg.org/forgejo/governance/src/branch/main/branding#logo) by Caesar Schinas with the letter F changed to a K, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `favicon.svg` is the same drawing with a tighter crop. `favicon.png` is rendered from it, and the other PNG files from `logo.svg`, with `rsvg-convert`.

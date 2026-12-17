@@ -24,7 +24,7 @@ in
 {
 	services.forgejo = {
 		enable = true;
-		package = pkgs.callPackage ../../pkgs/forkejo.nix { };
+		package = pkgs.callPackage ../../pkgs/forkejo.nix { unpublished = import ../../pkgs/forkejo-unpublished.nix; };
 		user = "git";
 		group = "git";
 		settings = {
