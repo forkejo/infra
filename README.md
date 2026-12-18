@@ -41,8 +41,8 @@ The Forgejo binary is the Forkejo release asset itself, not a build from nixpkgs
 The asset's URL points to the forge itself, so it doesn't resolve while the forge is down or not installed yet. In that case, add the asset to the host's store before deploying:
 
 ```sh
-nix store add --mode flat --hash-algo sha256 forgejo-17.0.3-1-linux-amd64.xz
-nix copy --to ssh://root@<ip> /nix/store/a5mbfr11wdvg55afannk3wfan6dil063-forgejo-17.0.3-1-linux-amd64.xz
+nix store add --mode flat --hash-algo sha256 forgejo-17.0.4-1-linux-amd64.xz
+nix copy --to ssh://root@<ip> /nix/store/b69zkg3bn5d95w6vahx61gjywjw03f1b-forgejo-17.0.4-1-linux-amd64.xz
 ```
 
 Security fixes that are still under embargo run on the forge before they are published. Until then, `pkgs/forkejo-unpublished.nix` pins a build of the release with those fixes, by the same two hashes, and `pkgs/forkejo.nix` takes the `.xz` file from the host's store instead of downloading it. Add the `.xz` file to the host's store the same way as above before deploying. The file is deleted when the fixes are released.
