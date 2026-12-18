@@ -72,7 +72,7 @@ Registration has been open since 2026-12-15. On a new, empty forge, the first ac
    ```
 5. Set `DISABLE_REGISTRATION = false` and deploy.
 
-Forgejo can't register an account without an email address. `hosts/forge/custom/templates/custom/signup_top.tmpl` hides that field and fills in `<username>@noreply.localhost`, so people only enter a username and a password. New accounts can't create organizations, and Forgejo accepts only `@noreply.localhost` addresses, so users can't claim others' addresses (see `fix/noreply-address-claim` in the fork's `PATCHES.md`). Sign-up and login ask for a captcha. Git over HTTPS and the API take access tokens, not passwords. A single push may be at most 500 MiB.
+Forgejo can't register an account without an email address. `hosts/forge/custom/templates/custom/signup_top.tmpl` hides that field and fills in `<username>@noreply.localhost`, so people only enter a username and a password. New accounts can't create organizations, and Forgejo accepts only `@noreply.localhost` addresses. Sign-up and login ask for a captcha. Git over HTTPS and the API take access tokens, not passwords. A single push may be at most 500 MiB.
 
 ## Backups
 
