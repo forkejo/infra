@@ -16,10 +16,7 @@ NixOS configuration of the Forkejo servers. Every change to a server is a commit
 
 ## Installing a host
 
-- Boot Hetzner's rescue system with the admin key.
-- [disko](https://github.com/nix-community/disko) partitions the disk from `disk.nix`.
-- The system is built on the host (x86_64 Linux).
-- `<files>` holds the host key at `nix/persist/etc/ssh/ssh_host_ed25519_key`.
+Boot the host into a rescue system that accepts the admin key. `<files>` holds the host key at `nix/persist/etc/ssh/ssh_host_ed25519_key`.
 
 ```sh
 nix run --inputs-from . nixos-anywhere -- --flake .#forge --build-on remote --extra-files <files> root@<ip>
