@@ -79,7 +79,10 @@ in
 				MAX_CREATION_LIMIT = 20;
 			};
 			mirror.DISABLE_NEW_PULL = true;
-			attachment.MAX_SIZE = 200;
+			attachment = {
+				MAX_SIZE = 200;
+				MAX_FILES = 10;
+			};
 			quota.ENABLED = true;
 			"quota.default".TOTAL = "1GiB";
 			webhook.ALLOWED_HOST_LIST = "external";
