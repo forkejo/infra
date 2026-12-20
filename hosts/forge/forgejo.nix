@@ -20,6 +20,20 @@ let
 		proxyPass = forgejoSocket;
 		extraConfig = "limit_req zone=auth burst=10 nodelay;";
 	};
+	browserCheck = pkgs.writeTextDir "browser-check.html" ''
+		<!DOCTYPE html>
+		<html lang="en">
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width">
+		<title>Checking your browser</title>
+		<p>Crawlers are overloading this server, so pages of commits and bundles need a cookie.</p>
+		<noscript><p><a href="/browser-check">Set the cookie</a>, then go back and reload the page.</p></noscript>
+		<script>
+			document.cookie = "browser=1; path=/; max-age=2592000; secure; samesite=lax";
+			if (document.cookie.includes("browser=1")) location.reload();
+		</script>
+		</html>
+	'';
 in
 {
 	services.forgejo = {
@@ -136,6 +150,10 @@ in
 		commonHttpConfig = ''
 			limit_req_zone $binary_remote_addr zone=auth:10m rate=10r/m;
 			limit_req_status 429;
+			map $http_cookie $needs_browser_check {
+				default 1;
+				"~(^|; )(session|persistent|browser)=" 0;
+			}
 		'';
 		virtualHosts.${domain} = {
 			enableACME = true;
@@ -147,6 +165,32 @@ in
 				"^~ /user/sign_up" = rateLimited;
 				"^~ /user/two_factor" = rateLimited;
 				"^~ /api/internal/".return = "404";
+				"~ ^/[^/]+/[^/]+/(((src|blame|commits|find)/commit|commit)/(?!.*\\.(patch|diff)$)|archive/.*\\.bundle$)" = {
+					proxyPass = forgejoSocket;
+					extraConfig = ''
+						error_page 418 =403 /browser-check.html;
+						if ($needs_browser_check) {
+							return 418;
+						}
+					'';
+				};
+				"= /browser-check.html" = {
+					root = browserCheck;
+					extraConfig = ''
+						internal;
+						add_header Cache-Control "no-store" always;
+						${hsts}
+					'';
+				};
+				"= /browser-check" = {
+					return = ''200 "The cookie is set. Go back and reload the page."'';
+					extraConfig = ''
+						default_type text/plain;
+						add_header Set-Cookie "browser=1; Path=/; Max-Age=2592000; Secure; SameSite=Lax" always;
+						add_header Cache-Control "no-store" always;
+						${hsts}
+					'';
+				};
 				"^~ /.well-known/openpgpkey/" = {
 					root = wkd;
 					extraConfig = ''
