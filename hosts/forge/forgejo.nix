@@ -65,7 +65,7 @@ in
 				PROVIDER = "db";
 			};
 			service = {
-				DISABLE_REGISTRATION = false;
+				DISABLE_REGISTRATION = true;
 				REGISTER_EMAIL_CONFIRM = false;
 				ENABLE_CAPTCHA = true;
 				CAPTCHA_TYPE = "image";
@@ -90,7 +90,8 @@ in
 			repository = {
 				DEFAULT_REPO_UNITS = "repo.code,repo.releases,repo.issues,repo.pulls,repo.wiki,repo.projects";
 				DISABLE_MIGRATIONS = true;
-				MAX_CREATION_LIMIT = 20;
+				# Permanent: only administrators create repositories, everybody else can fork
+				MAX_CREATION_LIMIT = 0;
 			};
 			mirror.DISABLE_NEW_PULL = true;
 			attachment = {
