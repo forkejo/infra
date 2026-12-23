@@ -105,7 +105,8 @@ in
 			actions = {
 				ENABLED = true;
 				ARTIFACT_RETENTION_DAYS = 30;
-				LOG_RETENTION_DAYS = 90;
+				# Public evidence that releases reproduce; Forgejo has no value for "forever"
+				LOG_RETENTION_DAYS = 36500;
 			};
 			federation.ENABLED = false;
 			"cron.update_checker".ENABLED = false;
