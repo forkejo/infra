@@ -1,5 +1,5 @@
 {
-	version = "17.0.4-1.1";
-	xzHash = "sha256-MSRqmKUBAqGz09+KVdU508B2RgZ5lz8BaoMJqmh4CQ4=";
-	binarySha256 = "5713f7ecddbe04371d354c0ceb313d29fdbf3f046189dba351199dc4f26da104";
+	version = "17.0.5-1.1";
+	xzHash = "sha256-9hccM0VyVhgrxbEuYoHnOWqLL10eSvniN//tN55SHUE=";
+	binarySha256 = "b00e72f22af69f5439a5d77ffd3e3fee0c069b2386791b24c2733f3e8df39f53";
 }
