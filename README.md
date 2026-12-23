@@ -1,66 +1,60 @@
 # Forkejo infrastructure
 
-NixOS configuration of the Forkejo servers. Root filesystem is in RAM except for paths in `environment.persistence`.
+NixOS configuration of `forge`, the server of forkejo.org at Hetzner Cloud in Helsinki: [hosts/forge](hosts/forge)
 
-| Host    | Provider                | Configuration              |
-| ------- | ----------------------- | -------------------------- |
-| `forge` | Hetzner Cloud, Helsinki | [hosts/forge](hosts/forge) |
+- The root filesystem is in RAM. Only `/nix`, `/boot` and the paths in `environment.persistence` survive a reboot, except `/tmp`.
+- The admin SSH key (`keys/forkejo-admin.pub`) is protected by biometrics. The server's host key is pinned in `keys/known_hosts`.
+- Actions run only for `forkejo-builds/rebuild`, on machines rented by [forgejo-actions-orchestrator](https://git.hloth.dev/hloth/forgejo-actions-orchestrator).
 
-The admin ssh key (`keys/forkejo-admin.pub`) is protected by biometrics. Forge's host key is pinned in `keys/known_hosts`.
+## Installing
 
-- Installs of a host:
+Boot the server into a rescue system that accepts the admin key, then run:
 
-   1. Boot the host into a rescue system that accepts the admin key
-   2. Run:
+```sh
+# <files> is a directory with the host key in nix/persist/etc/ssh/ssh_host_ed25519_key
+nix run --inputs-from . nixos-anywhere -- --flake .#forge --build-on remote --extra-files <files> root@<ip>
+```
 
-   ```sh
-   # <files> is the directory with the host key (nix/persist/etc/ssh/ssh_host_ed25519_key)
-   nix run --inputs-from . nixos-anywhere -- --flake .#forge --build-on remote --extra-files <files> root@<ip>
-   ```
+## Deploying
 
-- Changes to host:
+```sh
+nix run --inputs-from . nixpkgs#nixos-rebuild-ng -- switch --no-reexec --flake .#forge --target-host root@<ip> --build-host root@<ip>
+```
 
-   1. Run:
+After adding a directory to `environment.persistence`, use `boot` instead of `switch` and reboot. With `switch`, services write to the RAM disk before the directory is mounted.
 
-   ```sh
-   nixos-rebuild switch --flake .#forge --target-host root@<ip> --build-host root@<ip>
-   ```
+Use `dry-activate` instead of `switch` to see what would restart. SSH has to use the admin key:
 
-- Adding directory in `environment.persistence`:
+```sh
+export NIX_SSHOPTS="-o IdentityFile=$PWD/keys/forkejo-admin.pub -o IdentitiesOnly=yes -o UserKnownHostsFile=$PWD/keys/known_hosts"
+```
 
-   1. Run `nixos-rebuild boot` and reboot
-   - Don't use `switch`, otherwise services write to the RAM disk before the directory is mounted
+## Unpublished builds
 
-- Actions runs only for `forkejo-builds/rebuild` powered by [forgejo-actions-orchestrator](https://git.hloth.dev/hloth/forgejo-actions-orchestrator)
+forkejo.org runs a private build with fixes for vulnerabilities that aren't public yet: `pkgs/forkejo-unpublished.nix`.
 
-## Embargoed fixes
+Before deploying an unpublished build, or any build while forkejo.org is down, copy its `.xz` file to the server's store:
 
-forkejo.org runs a private build of Forkejo that includes embargoed security vulnerability fixes that aren't public yet - see `pkgs/forkejo-unpublished.nix`
-
-- Deployment of unpublished builds and offline deployment:
-
-  ```sh
-  # needs the .xz file in the host's store
-  nix store add --mode flat --hash-algo sha256 forgejo-17.0.4-1-linux-amd64.xz
-  nix copy --to ssh://root@<ip> /nix/store/b69zkg3bn5d95w6vahx61gjywjw03f1b-forgejo-17.0.4-1-linux-amd64.xz
-  ```
+```sh
+nix copy --to ssh://root@<ip> "$(nix store add --mode flat --hash-algo sha256 forgejo-<version>-linux-amd64.xz)"
+```
 
 ## Backups
 
-Backups are made with restic (password is at `/nix/persist/secrets/restic-password`) and stored in a separate Hetzner storage box (host key: `SHA256:XqONwb1S0zuj5A1CDxpOSuD2hnAArV1A3wKY7Z3sdgM`) with SSH key authorization (public key: `/nix/persist/secrets/storagebox_ed25519.pub`) limited to Hetzner network. Storage Box snapshots are kept for 10 days and can't be deleted by host.
+restic backs up Forgejo every night to a Hetzner Storage Box, which accepts connections only from Hetzner's network. The Storage Box keeps its own snapshots for 10 days, and the server can't delete them. The restic password and the SSH key are in `/nix/persist/secrets`.
 
-Creation of backups:
+Back up now:
 
 ```sh
+# Forgejo stays stopped until the backup ends, even if you deploy in the meantime
 systemctl start restic-backups-forge && restic-forge snapshots
-# stops Forgejo and prevents new deployments until the backup ends
 ```
 
-Rollbacks:
+Restore a snapshot:
 
 ```sh
 systemctl stop restic-backups-forge.timer
-systemctl is-active restic-backups-forge # must print "inactive"
+systemctl is-active restic-backups-forge # "activating" or "deactivating": a backup is still running, wait for it to end
 systemctl stop forgejo
 find /var/lib/forgejo -mindepth 1 -delete
 restic-forge restore <snapshot> --target / --include /var/lib/forgejo
@@ -69,6 +63,4 @@ systemctl start forgejo restic-backups-forge.timer
 
 ## License
 
-Forkejo logo: see [forkejo/branding](https://forkejo.org/forkejo/branding)
-
-Code: [MIT](./LICENSE)
+[MIT](LICENSE), except the Forkejo logo: see [forkejo/branding](https://forkejo.org/forkejo/branding)

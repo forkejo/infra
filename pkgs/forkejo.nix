@@ -57,7 +57,7 @@ stdenvNoCC.mkDerivation {
 			if unpublished == null then
 				"Forkejo release binary, as published and signed in SHA256SUMS"
 			else
-				"Unpublished Forkejo build with fixes under embargo";
+				"Unpublished Forkejo build with fixes that aren't public yet";
 		homepage = "https://forkejo.org";
 		license = lib.licenses.gpl3Plus;
 		mainProgram = "forgejo";
