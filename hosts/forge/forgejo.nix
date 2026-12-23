@@ -65,7 +65,7 @@ in
 				PROVIDER = "db";
 			};
 			service = {
-				DISABLE_REGISTRATION = true;
+				DISABLE_REGISTRATION = false;
 				REGISTER_EMAIL_CONFIRM = false;
 				ENABLE_CAPTCHA = true;
 				CAPTCHA_TYPE = "image";
