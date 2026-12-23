@@ -10,9 +10,9 @@
 }:
 let
 	release = {
-		version = "17.0.4-2";
-		xzHash = "sha256-BB4dFVB+fwLnq7CgpIAIT1TVuKKaP1jhevM+BRKrJkg=";
-		binarySha256 = "9883ab3cb0b5c1b4836bb13119624f032bb0bf754ba7dbf54786e147cfb9e139";
+		version = "17.0.5-1";
+		xzHash = "sha256-4n1+KWYWpAo4vXBNNdndOE28ccYpAAF0MOCpVkgDXFE=";
+		binarySha256 = "5bf0eacf745cb64b6d667a8f3f29ae21f7b691d23d14cc11478b3525c2efdc0c";
 	};
 	build = if unpublished == null then release else unpublished;
 	asset = "forgejo-${build.version}-linux-amd64.xz";
