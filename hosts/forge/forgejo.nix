@@ -120,6 +120,7 @@ in
 		# Off in NixOS because of PCRE's JIT, but git searches without it if it isn't available
 		serviceConfig.MemoryDenyWriteExecute = lib.mkForce true;
 	};
+	systemd.services.nginx.serviceConfig.MemoryDenyWriteExecute = lib.mkForce true;
 
 	systemd.tmpfiles.rules =
 		map (dir: "d '${cfg.customDir}/${dir}' 0750 ${cfg.user} ${cfg.group} - -") customDirs
@@ -152,6 +153,7 @@ in
 		recommendedOptimisation = true;
 		clientMaxBodySize = "512m";
 		commonHttpConfig = ''
+			ssl_session_tickets off;
 			limit_req_zone $binary_remote_addr zone=auth:10m rate=10r/m;
 			limit_req_status 429;
 			map $http_cookie $needs_browser_check {
