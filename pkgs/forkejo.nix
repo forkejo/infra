@@ -32,6 +32,7 @@ stdenvNoCC.mkDerivation {
 				name = asset;
 				hash = build.xzHash;
 				message = "${asset} is not published. Add it to the host's store with nix store add --mode flat and nix copy.";
+				meta.license = lib.licenses.gpl3Plus;
 			};
 
 	nativeBuildInputs = [ xz ];

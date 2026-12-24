@@ -117,6 +117,8 @@ in
 	systemd.services.forgejo = {
 		path = [ pkgs.bash pkgs.openssh ];
 		restartTriggers = map (file: file.source) customFiles;
+		# Off in NixOS because of PCRE's JIT, but git searches without it if it isn't available
+		serviceConfig.MemoryDenyWriteExecute = lib.mkForce true;
 	};
 
 	systemd.tmpfiles.rules =

@@ -37,7 +37,10 @@
 		hostName = "forge";
 		useNetworkd = true;
 		useDHCP = false;
-		firewall.enable = true;
+		firewall = {
+			enable = true;
+			checkReversePath = "strict";
+		};
 	};
 
 	systemd.network.networks."10-wan" = {
